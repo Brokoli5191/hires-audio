@@ -69,7 +69,7 @@ Invoke-Step "d8" (J $bt "d8$bat") (@("--release", "--min-api", "33", "--lib", $a
 
 # Add classes.dex to the APK (existing entries stay as they are)
 foreach ($a in "System.IO.Compression", "System.IO.Compression.FileSystem", "System.IO.Compression.ZipFile") {
-    try { Add-Type -AssemblyName $a } catch { }
+    try { Add-Type -AssemblyName $a -ErrorAction Stop } catch { }
 }
 $zip = [IO.Compression.ZipFile]::Open((J $out "app.unaligned.apk"), "Update")
 [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (J $out "dex" "classes.dex"), "classes.dex") | Out-Null
