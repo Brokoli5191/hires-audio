@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF000000</color>
+    <color name="card">#FF171719</color>
+    <color name="divider">#22FFFFFF</color>
+    <color name="accent">@android:color/system_accent1_200</color>
+    <color name="radio_off">#FF8E8E93</color>
+    <color name="error">#FFFF8A80</color>
+    <bool name="light_bars">false</bool>
+</resources>

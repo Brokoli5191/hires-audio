@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72" width="192" height="192">
+  <defs>
+    <clipPath id="mask"><rect x="18" y="18" width="72" height="72" rx="22"/></clipPath>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="108" y2="108">
+      <stop offset="0" stop-color="#1F1A5E"/>
+      <stop offset="0.55" stop-color="#4F2BC9"/>
+      <stop offset="1" stop-color="#9A55FF"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="36" cy="30" r="58">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#mask)">
+    <rect width="108" height="108" fill="url(#bg)"/>
+    <rect width="108" height="108" fill="url(#glow)"/>
+    <g transform="translate(0,-3) translate(54,54) scale(0.82) translate(-54,-54)">
+      <path d="M31,63 L31,57 C31,44.3 41.3,34 54,34 C66.7,34 77,44.3 77,57 L77,63" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31,56 h2 a5,5 0 0 1 5,5 v14 a5,5 0 0 1 -5,5 h-2 a5,5 0 0 1 -5,-5 v-14 a5,5 0 0 1 5,-5 z" fill="#FFFFFF"/>
+      <path d="M75,56 h2 a5,5 0 0 1 5,5 v14 a5,5 0 0 1 -5,5 h-2 a5,5 0 0 1 -5,-5 v-14 a5,5 0 0 1 5,-5 z" fill="#FFFFFF"/>
+      <path d="M45,65 L45,71 M49.5,62 L49.5,74 M54,58.5 L54,77.5 M58.5,62 L58.5,74 M63,65 L63,71" fill="none" stroke="#FFD37A" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>
