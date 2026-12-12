@@ -51,7 +51,9 @@ Tested on a Samsung Galaxy phone with Sony and Samsung headphones. Other phones 
 
 ## Build it yourself
 
-The app is built without Gradle by [`build.ps1`](build.ps1) (Windows PowerShell). The script lists the tools it needs at the top: a JDK, Android build-tools, the Android platform and the [Shizuku API](https://github.com/RikkaApps/Shizuku-API) libraries.
+Releases are built and signed automatically by [GitHub Actions](.github/workflows/build.yml).
+
+To build it on your own computer, run [`build.ps1`](build.ps1) in PowerShell. The script lists the tools it needs at the top: a JDK, Android build-tools, the Android platform and the [Shizuku API](https://github.com/RikkaApps/Shizuku-API) libraries.
 
 ## License
 

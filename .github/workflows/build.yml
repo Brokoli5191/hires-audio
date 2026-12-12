@@ -1,0 +1,99 @@
+# Builds and signs HiResAudio.apk.
+#   Push a tag like v1.1  -> builds, signs and attaches the APK to the release of that tag.
+#   Run it by hand        -> builds and signs, the APK is in the run's artifacts.
+# Needs two repository secrets:
+#   SIGNING_KEYSTORE_BASE64  the keystore (signing/hiresbt.keystore), base64-encoded
+#   SIGNING_PASSWORD         its password
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BUILD_TOOLS: "37.0.0"
+  PLATFORM: "android-37.0"
+  SHIZUKU: "13.1.5"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get build tools
+        run: |
+          set -euo pipefail
+          # "yes" ends with a broken pipe once sdkmanager is done, so check the result instead
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "build-tools;$BUILD_TOOLS" "platforms;$PLATFORM" > /dev/null
+          set -o pipefail
+          test -x "$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt2"
+          test -f "$ANDROID_HOME/platforms/$PLATFORM/android.jar"
+          mkdir -p tools/jdk tools/bt tools/plat
+          ln -s "${JAVA_HOME_21_X64:-$JAVA_HOME}" tools/jdk/current
+          ln -s "$ANDROID_HOME/build-tools/$BUILD_TOOLS" tools/bt/current
+          ln -s "$ANDROID_HOME/platforms/$PLATFORM" tools/plat/current
+
+      - name: Get Shizuku API
+        run: |
+          set -euo pipefail
+          while read -r name sha; do
+            curl -fsSL -o "$name.aar" "https://repo1.maven.org/maven2/dev/rikka/shizuku/$name/$SHIZUKU/$name-$SHIZUKU.aar"
+            echo "$sha  $name.aar" | sha256sum -c -
+            mkdir -p "tools/shizuku/$name"
+            unzip -q -o "$name.aar" classes.jar -d "tools/shizuku/$name"
+          done <<'LIST'
+          api 4def9bde498ef8626614c2fc5db9af4749c86f16f6c33e3f5658d35e70bab59b
+          provider b0f18cd9812464ec171c53cac93a819fe411718a3965c311f01eb4de265381b3
+          aidl 33fe7191cdd69fcb66d649264f3b0c47acb2f3d6343afc05b98dbbff6f221963
+          shared 4659642c9339be0a26e9c65bb8648f7ad6d8f4a465f557993ccbc78802381635
+          LIST
+
+      - name: Restore signing key
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SIGNING_KEYSTORE_BASE64" ]; then
+            echo "::error::The secret SIGNING_KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
+          mkdir -p signing
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > signing/hiresbt.keystore
+
+      - name: Build and sign
+        shell: pwsh
+        env:
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if (-not $env:SIGNING_PASSWORD) { throw "The secret SIGNING_PASSWORD is missing." }
+          $name = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME.TrimStart("v") } else { "dev-" + $env:GITHUB_SHA.Substring(0, 7) }
+          ./build.ps1 -VersionName $name -VersionCode ([int]$env:RUN_NUMBER + 1)
+          if (-not (Test-Path HiResAudio.apk)) { throw "Build failed." }
+
+      - name: Show signature
+        run: |
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --print-certs HiResAudio.apk | grep "SHA-256"
+          rm -f signing/hiresbt.keystore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HiResAudio
+          path: HiResAudio.apk
+
+      - name: Attach to release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" HiResAudio.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" HiResAudio.apk --title "Hi-Res Audio ${GITHUB_REF_NAME#v}" --generate-notes
+          fi
